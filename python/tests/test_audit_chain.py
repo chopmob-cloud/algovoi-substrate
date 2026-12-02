@@ -39,8 +39,11 @@ class TestAppendToChain:
 
 
 class TestVerifyAuditChain:
-    def test_empty_chain_is_valid(self) -> None:
-        verify_audit_chain([])  # no rows means nothing to check
+    def test_empty_chain_is_rejected(self) -> None:
+        # An empty chain used to pass vacuously; a consumer asking "is this chain
+        # valid/present" then accepted nothing. It now fails closed.
+        with pytest.raises(AuditChainError):
+            verify_audit_chain([])
 
     def test_head_row_must_have_no_prev_hash(self) -> None:
         bad = [

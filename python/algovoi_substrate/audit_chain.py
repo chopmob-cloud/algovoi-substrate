@@ -83,15 +83,26 @@ def append_to_chain(
     )
 
 
-def verify_audit_chain(rows: Iterable[AuditChainRow]) -> None:
+def verify_audit_chain(
+    rows: Iterable[AuditChainRow],
+    *,
+    expect_tip: str | None = None,
+    expect_count: int | None = None,
+) -> None:
     """Verify a chain of audit rows is well-formed and linkage-consistent.
 
     Checks:
+    - the chain is non-empty (an empty chain is a violation, not a vacuous pass).
     - chain_position starts at 0 and increments by exactly 1 per row.
     - prev_hash is None for the head row, otherwise equals the previous
       row's content_hash.
     - content_hash recomputes to SHA-256(JCS(payload)) of the carried
       payload.
+
+    Internal linkage cannot detect *tail truncation* (dropping the newest rows
+    leaves a shorter but still-consistent chain). Pass ``expect_tip`` (the
+    last-known head content_hash) and/or ``expect_count`` (the last-known row
+    count) -- both are checked against an external anchor and must match.
 
     Raises AuditChainError on any violation; otherwise returns None.
     """
@@ -128,3 +139,17 @@ def verify_audit_chain(rows: Iterable[AuditChainRow]) -> None:
 
         prev_content_hash = row["content_hash"]
         expected_position += 1
+
+    # expected_position is now the number of rows verified.
+    if expected_position == 0:
+        raise AuditChainError("empty audit chain: no rows to verify")
+    if expect_count is not None and expected_position != expect_count:
+        raise AuditChainError(
+            f"row count {expected_position} != expected {expect_count} "
+            "(tail truncation or missing rows?)"
+        )
+    if expect_tip is not None and prev_content_hash != expect_tip:
+        raise AuditChainError(
+            f"chain tip {prev_content_hash!r} != expected {expect_tip!r} "
+            "(tail truncation?)"
+        )
