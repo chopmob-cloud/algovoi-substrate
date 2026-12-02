@@ -46,6 +46,8 @@ ref = action_ref(
 
 # Composite trust-query (PR #2440 in x402-foundation/x402).
 # Aggregates multi-source attestations into a single canonical hash.
+# Each emitter contributes at most one row: a duplicate source_id fails closed,
+# so the aggregate stays order-invariant.
 rows = [
     {"source_id": "trust-a", "score": 80, "sig": "sig-bytes"},
     {"source_id": "trust-b", "score": 75, "sig": "sig-bytes"},
@@ -65,6 +67,12 @@ receipt = build_compliance_receipt(
 row0 = append_to_chain(payload=dict(receipt), prev_row=None)
 row1 = append_to_chain(payload={"event": "next"}, prev_row=row0)
 verify_audit_chain([row0, row1])
+
+# Internal linkage cannot detect tail truncation: dropping the newest rows
+# leaves a shorter but still-consistent chain. Anchor the head against an
+# externally-recorded tip and/or row count; both fail closed on mismatch, and
+# an empty chain is rejected rather than passing vacuously.
+verify_audit_chain([row0, row1], expect_tip=row1["content_hash"], expect_count=2)
 ```
 
 ## CAIP identifiers (chain-agnostic)

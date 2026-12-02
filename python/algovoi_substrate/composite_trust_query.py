@@ -69,12 +69,23 @@ def composite_trust_query_hash(rows: Iterable[Mapping[str, Any]]) -> str:
         )
 
     stripped: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
     for row in rows_list:
         if not isinstance(row, Mapping):
             raise CompositeTrustQueryError(
                 f"emitter row must be a mapping, got {type(row).__name__}"
             )
-        _require_source_id(row)
+        src = _require_source_id(row)
+        # Sort-by-source_id is only order-invariant when source_id is unique: two
+        # rows sharing a source_id keep their input order, so the same logical set
+        # in a different emission order yields a different composite_hash. Each
+        # emitter contributes at most one row -- reject duplicates rather than
+        # silently produce an order-dependent aggregate.
+        if src in seen_ids:
+            raise CompositeTrustQueryError(
+                f"duplicate source_id {src!r}: each emitter contributes at most one row"
+            )
+        seen_ids.add(src)
         stripped.append(_strip_sig(row))
 
     stripped.sort(key=lambda r: r["source_id"])

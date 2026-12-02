@@ -63,3 +63,11 @@ class TestCompositeTrustQueryHash:
     def test_rejects_non_mapping_row(self) -> None:
         with pytest.raises(CompositeTrustQueryError, match="must be a mapping"):
             composite_trust_query_hash([["not", "a", "mapping"]])  # type: ignore[list-item]
+
+    def test_rejects_duplicate_source_id(self) -> None:
+        # Sort-by-source_id is only order-invariant when ids are unique: two rows
+        # sharing an id keep their input order, so the same logical set emitted in
+        # a different order yields a different composite_hash. Each emitter
+        # contributes at most one row, so a duplicate fails closed.
+        with pytest.raises(CompositeTrustQueryError, match="duplicate source_id"):
+            composite_trust_query_hash([_row("src-a"), _row("src-a", score=70)])
