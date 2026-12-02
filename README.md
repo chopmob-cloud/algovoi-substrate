@@ -285,11 +285,14 @@ AlgoVoi (Christopher Hopley, GitHub [`chopmob-cloud`](https://github.com/chopmob
 ## Related
 
 <!-- related:begin -->
+Part of the AlgoVoi **tooling** category — [browse the tooling category](https://github.com/chopmob-cloud?tab=repositories&q=topic%3Atooling).
+
 - [`algovoi-substrate-pqc`](https://github.com/chopmob-cloud/algovoi-substrate-pqc): the substrate-author layer for JCS plus PQC integration
 - [`algovoi-jcs-conformance-vectors`](https://github.com/chopmob-cloud/algovoi-jcs-conformance-vectors): the cross-language JCS conformance vector sets
 - [`substrate-comparisons`](https://github.com/chopmob-cloud/substrate-comparisons): a reproducible comparison of substrate methods; the bytes decide
 - [`algovoi-keystone`](https://github.com/chopmob-cloud/algovoi-keystone): the Keystone L2 SDK for building, governing and verifying agent actions
 - [`algovoi-fabric`](https://github.com/chopmob-cloud/algovoi-fabric): the Fabric composition spine over Keystone
+- [`AlgoVoi-Keystone-Connectors`](https://github.com/chopmob-cloud/AlgoVoi-Keystone-Connectors): AlgoVoi Keystone connectors: bind third-party SDK sends to a keystone decision (Apache-2.0)
 <!-- related:end -->
 
 - [AlgoVoi substrate hub](https://chopmob-cloud.github.io/): the open JCS (RFC 8785) canonicalisation substrate for agentic payments
